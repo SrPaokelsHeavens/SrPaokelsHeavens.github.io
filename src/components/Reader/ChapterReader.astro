@@ -1115,7 +1115,9 @@ const enjoyText = 'Enjoying the chronicles?';
 
             this.stop();
             this.updateUI(true);
-            this.speakFromPointer();
+            window.setTimeout(() => {
+                if (this.isPlaying) this.speakFromPointer();
+            }, 60);
         }
 
         speakFromPointer() {
@@ -1196,9 +1198,21 @@ const enjoyText = 'Enjoying the chronicles?';
                 }
             };
 
-            this.synth.speak(this.utterance);
-            
-            // Pre-load next chunk (Logic check: Web Speech doesn't expose buffer, 
+            this.utterance.onerror = (event) => {
+                if (!this.isPlaying) return; // utterance was cancelled — ignore
+                console.warn('Celestial Voice: utterance failed -', event && event.error);
+                this.stop();
+            };
+
+            try {
+                this.synth.speak(this.utterance);
+            } catch (err) {
+                console.warn('Celestial Voice: speechSynthesis error', err);
+                this.stop();
+                return;
+            }
+
+            // Pre-load next chunk (Logic check: Web Speech doesn't expose buffer,
             // but we can prepare the next string/object)
             this.prepareNextChunk();
         }
@@ -1265,10 +1279,10 @@ const enjoyText = 'Enjoying the chronicles?';
 
         stop() {
             this.clearFallbackTimers();
-            this.synth.cancel();
             this.isPlaying = false;
             this.isPaused = false;
             this.updateUI(false);
+            if ('speechSynthesis' in window) this.synth.cancel();
         }
 
         restart() {
