@@ -4,7 +4,7 @@ title: Awaiting Contributor
 excerpt: Placeholder record to keep the Dao Table collection initialized.
 url: /dao-table/immortal-spirits
 type: manual
-publishDate: '2026-12-07'
+publishDate: '2026-12-08'
 featured: false
 priority: 0
 category: Immortal Spirits
